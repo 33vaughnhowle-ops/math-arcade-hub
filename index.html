@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNzg3ODMxMDIyOTg1MTMzNjI5MyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2I2YzFkMGQ2MTYyNGJmYzhfaW5kZXguaHRtbC0xODcifSwiZXhwIjoxNzk2NjAyNDQwLCJpYXQiOjE3OTY1OTg4NDAsImFsZyI6IlJTMjU2In0.EiaqBCd2Svd-F2cdz1IpNcj-VcA6_CXjplqgP9RUAYLugBWFEwLNmIEFGuasOmo60EL0knNg5kWqpp6FL_eSmYtskmMmGHCNv71Iz7qdo7Uj5DCKE3wPZUTajs5TAJHh4bz6IEgKnlnpzGIYiRz2W6qmHCDHohEtVbA6g3ChjtY_8wrWelcZUAHB_EzVjHZBzBLSIEpmIk3BzLsabbc_aTxFSLxOo5IqGvYWriV4zlJpNT2Dn-NDDCICBLBkTqd-5UWKMrX1ugr-pdgL6tubvGGwy-qfN5BIDJYgFtyhiC1-DdJKwNBPc2-i3qZZmqCDp5gCAaD1GpL6SBy5EBH30w","c_b6c1d0d61624bfc8_index.html-187")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math &amp; Arcade Hub — Interactive Study &amp; Web Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        mc: {
+                            green: '#3C8527',
+                            greenHover: '#489E30',
+                            greenDark: '#2A5E1B',
+                            obsidian: '#0B0E14',
+                            panel: '#131822',
+                            card: '#1A212E',
+                            border: '#273142'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for sleek launcher look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #273142;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3C8527;
+        }
+
+        /* Subtle voxel grid background pattern */
+        .voxel-bg {
+            background-color: #0B0E14;
+            background-image: 
+                linear-gradient(to right, rgba(39, 49, 66, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(39, 49, 66, 0.25) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        /* Minecraft-inspired 3D button bevel effect */
+        .btn-mc {
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -3px 0 rgba(0,0,0,0.35);
+            transition: all 0.15s ease;
+        }
+        .btn-mc:active {
+            transform: translateY(1px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.35);
+        }
+
+        /* Pulse animation for live server indicators */
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.25); }
+        }
+        .animate-pulse-dot {
+            animation: pulse-dot 2s infinite ease-in-out;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.top-0{top:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mt-12{margin-top:3rem}.mt-5{margin-top:1.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2\.5{margin-bottom:0.625rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-video{aspect-ratio:16 / 9}.h-10{height:2.5rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.h-full{height:100%}.h-12{height:3rem}.max-h-\[640px\]{max-height:640px}.min-h-\[340px\]{min-height:340px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.w-\[1px\]{width:1px}.w-full{width:100%}.w-12{width:3rem}.max-w-7xl{max-width:80rem}.max-w-\[200px\]{max-width:200px}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-all{-webkit-user-select:all;user-select:all}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-3\.5{gap:0.875rem}.gap-8{gap:2rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.self-stretch{align-self:stretch}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[11px\]{border-radius:11px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-0{border-width:0px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-500\/35{border-color:rgb(245 158 11 / 0.35)}.border-emerald-500\/25{border-color:rgb(16 185 129 / 0.25)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.border-indigo-500\/30{border-color:rgb(99 102 241 / 0.3)}.border-mc-border{--tw-border-opacity:1;border-color:rgb(39 49 66 / var(--tw-border-opacity, 1))}.border-mc-border\/70{border-color:rgb(39 49 66 / 0.7)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-sky-500\/25{border-color:rgb(14 165 233 / 0.25)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-emerald-500\/50{border-color:rgb(16 185 129 / 0.5)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-500\/80{background-color:rgb(245 158 11 / 0.8)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-500\/80{background-color:rgb(16 185 129 / 0.8)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-950\/40{background-color:rgb(30 27 75 / 0.4)}.bg-mc-border{--tw-bg-opacity:1;background-color:rgb(39 49 66 / var(--tw-bg-opacity, 1))}.bg-mc-card{--tw-bg-opacity:1;background-color:rgb(26 33 46 / var(--tw-bg-opacity, 1))}.bg-mc-card\/60{background-color:rgb(26 33 46 / 0.6)}.bg-mc-card\/80{background-color:rgb(26 33 46 / 0.8)}.bg-mc-green{--tw-bg-opacity:1;background-color:rgb(60 133 39 / var(--tw-bg-opacity, 1))}.bg-mc-obsidian{--tw-bg-opacity:1;background-color:rgb(11 14 20 / var(--tw-bg-opacity, 1))}.bg-mc-panel{--tw-bg-opacity:1;background-color:rgb(19 24 34 / var(--tw-bg-opacity, 1))}.bg-mc-panel\/95{background-color:rgb(19 24 34 / 0.95)}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-rose-500\/80{background-color:rgb(244 63 94 / 0.8)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-transparent{background-color:transparent}.bg-mc-obsidian\/60{background-color:rgb(11 14 20 / 0.6)}.bg-mc-panel\/60{background-color:rgb(19 24 34 / 0.6)}.bg-sky-500\/10{background-color:rgb(14 165 233 / 0.1)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-\[1px\]{padding:1px}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-indigo-500 *::selection{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-indigo-500::selection{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus-within\:border-emerald-500:focus-within{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.hover\:border-slate-600:hover{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.hover\:border-emerald-500\/60:hover{border-color:rgb(16 185 129 / 0.6)}.hover\:border-emerald-500\/40:hover{border-color:rgb(16 185 129 / 0.4)}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500\/30:hover{background-color:rgb(16 185 129 / 0.3)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-mc-greenHover:hover{--tw-bg-opacity:1;background-color:rgb(72 158 48 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500\/25:hover{background-color:rgb(244 63 94 / 0.25)}.hover\:bg-rose-500\/30:hover{background-color:rgb(244 63 94 / 0.3)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-mc-green:hover{--tw-bg-opacity:1;background-color:rgb(60 133 39 / var(--tw-bg-opacity, 1))}.hover\:text-emerald-400:hover{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.hover\:text-indigo-300:hover{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:w-64{width:16rem}.sm\:w-auto{width:auto}.sm\:max-w-md{max-width:28rem}.sm\:flex-initial{flex:0 1 auto}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-6{padding:1.5rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline-block{display:inline-block}.md\:inline{display:inline}.md\:hidden{display:none}.md\:flex-initial{flex:0 1 auto}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:self-auto{align-self:auto}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:w-auto{width:auto}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="voxel-bg text-slate-200 font-sans min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-mc-panel/95 backdrop-blur-md border-b border-mc-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand / Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('math')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 p-[1px] shadow-lg shrink-0">
+                    <div class="w-full h-full bg-mc-card rounded-[11px] flex items-center justify-center">
+                        <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-base sm:text-xl tracking-tight text-white">Math &amp; <span class="text-emerald-400">Arcade</span> Hub</h1>
+                        <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded-md">v2.5</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">STEM Practice Lab &amp; Math Blast Portal</p>
+                </div>
+            </div>
+
+            <!-- Center Tab Switcher -->
+            <nav class="flex items-center bg-mc-obsidian p-1 rounded-xl border border-mc-border">
+                <button id="tab-btn-math" onclick="switchTab('math')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            <!-- Right Utility Controls: Panic Switch + about:blank Cloak + Download/Copy -->
+            </svg><div class="flex items-center gap-2">
+                </div></button><button onclick="downloadHubHtml()" title="Download complete index.html file to your device" class="px-3 py-1.5 text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Download .HTML</span>
+                </button>
+                <button onclick="copyAllHubCode()" title="Copy entire HTML code to clipboard in 1 click" class="px-3 py-1.5 text-xs font-semibold bg-mc-card hover:bg-slate-800 text-indigo-300 border border-mc-border rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Copy Code</span>
+                </button>
+                <button onclick="triggerPanicMode()" title="Instantly switch to Algebra &amp; Calculus Worksheet (Shortcut: Esc)" class="px-3 py-1.5 text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Quick Study</span>
+                </button>
+                <button onclick="openHubAboutBlankCloak()" title="Open entire Math &amp; Arcade Hub inside an about:blank tab" class="px-3 py-1.5 text-xs font-semibold bg-mc-card hover:bg-slate-800 text-sky-400 border border-mc-border rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                    <span class="hidden md:inline">about:blank Cloak</span>
+                    <span class="md:hidden">Cloak</span>
+                </button>
+            </nav></div>
+        
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: MATH LAB (DEFAULT VIEW & PANIC WORKSHEET)                  -->
+    <!-- ===================================================================== -->
+    <main id="section-math" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        
+        <!-- Math Lab Header Banner -->
+        <div class="bg-mc-panel border border-mc-border rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 text-[11px] font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded-full">STEM Practice Portal</span>
+                    <span class="text-xs text-slate-400">Press <kbd class="px-1.5 py-0.5 bg-mc-obsidian border border-mc-border rounded text-[10px] font-mono text-slate-300">Esc</kbd> anytime for instant worksheet focus</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Interactive Mathematics &amp; Calculus Practice Lab</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Select a topic below to generate randomized practice problems with step-by-step hints and instant verification.</p>
+            </div>
+
+            <!-- Streak & Score Counters -->
+            <div class="flex items-center gap-3 self-stretch md:self-auto">
+                <div class="flex-1 md:flex-initial bg-mc-obsidian border border-mc-border rounded-xl px-4 py-2.5 text-center">
+                    <div class="text-[11px] font-mono uppercase text-slate-400">Streak</div>
+                    <div id="math-streak" class="text-xl font-extrabold text-amber-400">0 🔥</div>
+                </div>
+                <div class="flex-1 md:flex-initial bg-mc-obsidian border border-mc-border rounded-xl px-4 py-2.5 text-center">
+                    <div class="text-[11px] font-mono uppercase text-slate-400">Solved</div>
+                    <div id="math-solved" class="text-xl font-extrabold text-emerald-400">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Math Workspace Grid: Problem Generator (Left 7 Cols) + Scientific Calculator (Right 5 Cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left 7 Columns: Topic Selector & Active Problem Card -->
+            <div class="lg:col-span-7 space-y-5">
+                
+                <!-- Topic Selector Pills -->
+                <div class="bg-mc-panel border border-mc-border rounded-2xl p-4 shadow-lg">
+                    <div class="text-xs font-mono uppercase text-slate-400 mb-3">Select Curriculum Module</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="math-topic-buttons">
+                        <button onclick="selectMathTopic('algebra')" data-topic="algebra" class="math-topic-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition bg-indigo-600 border-indigo-500 text-white shadow">
+                            Algebra I
+                        </button>
+                        <button onclick="selectMathTopic('geometry')" data-topic="geometry" class="math-topic-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition bg-mc-card border-mc-border text-slate-300 hover:border-slate-600">
+                            Geometry
+                        </button>
+                        <button onclick="selectMathTopic('calculus')" data-topic="calculus" class="math-topic-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition bg-mc-card border-mc-border text-slate-300 hover:border-slate-600">
+                            Calculus
+                        </button>
+                        <button onclick="selectMathTopic('arithmetic')" data-topic="arithmetic" class="math-topic-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition bg-mc-card border-mc-border text-slate-300 hover:border-slate-600">
+                            Mental Math
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Problem Card -->
+                <div class="bg-mc-panel border border-mc-border rounded-2xl p-6 shadow-xl space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span id="problem-badge" class="px-2.5 py-1 text-xs font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded-lg">Algebra I • Linear Equations</span>
+                        <button onclick="generateMathProblem()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1 transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            New Problem
+                        </button>
+                    </div>
+
+                    <!-- Question Display -->
+                    <div class="bg-mc-obsidian border border-mc-border rounded-xl p-6 text-center space-y-2">
+                        <p id="problem-instruction" class="text-xs font-mono text-slate-400">Solve for x:</p>
+                        <div id="problem-equation" class="text-2xl sm:text-3xl font-mono font-bold text-white tracking-wide py-2">5x - 7 = -2</div>
+                    </div>
+
+                    <!-- Answer Input & Submit -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input id="math-answer-input" type="text" placeholder="Enter your numeric answer (e.g., 5 or 12.5)..." onkeydown="if(event.key==='Enter') checkMathAnswer()" class="flex-1 bg-mc-obsidian border border-mc-border focus:border-indigo-500 rounded-xl px-4 py-3 text-sm font-mono text-white focus:outline-none transition">
+                        <button onclick="checkMathAnswer()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm rounded-xl transition shadow-lg cursor-pointer">
+                            Verify Answer
+                        </button>
+                    </div>
+
+                    <!-- Feedback Banner -->
+                    <div id="math-feedback" class="hidden rounded-xl p-3.5 text-xs font-medium border"></div>
+
+                    <!-- Hint Accordion -->
+                    <div class="pt-2 border-t border-mc-border/70 flex items-center justify-between">
+                        <button onclick="toggleMathHint()" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                            <span>Show Step-by-Step Hint</span>
+                        </button>
+                        <button onclick="switchTab('arcade')" class="text-xs text-slate-500 hover:text-emerald-400 transition cursor-pointer">
+                            Take a break in Arcade →
+                        </button>
+                    </div>
+                    <div id="math-hint-box" class="hidden bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-4 text-xs text-indigo-200 leading-relaxed font-mono">Step 1: Add 7 to both sides → 5x = 5.<br>Step 2: Divide both sides by 5 → x = 1.</div>
+                </div>
+            </div>
+
+            <!-- Right 5 Columns: Interactive Scientific Calculator Widget -->
+            <div class="lg:col-span-5">
+                <div class="bg-mc-panel border border-mc-border rounded-2xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            Scientific Calculator
+                        </h3>
+                        <span class="text-[10px] font-mono text-slate-400">RAD / DEC</span>
+                    </div>
+
+                    <!-- Calculator Display -->
+                    <div class="bg-mc-obsidian border border-mc-border rounded-xl p-3.5 mb-3 text-right">
+                        <div id="calc-history" class="text-[11px] font-mono text-slate-500 h-4 truncate"></div>
+                        <input id="calc-display" type="text" readonly="" value="0" class="w-full bg-transparent text-right text-2xl font-mono font-bold text-emerald-400 focus:outline-none">
+                    </div>
+
+                    <!-- Scientific Keypad -->
+                    <div class="grid grid-cols-4 gap-2 text-xs font-mono font-semibold">
+                        <button onclick="calcFunc('sin')" class="py-2.5 bg-mc-card hover:bg-slate-800 text-indigo-300 rounded-lg border border-mc-border transition">sin</button>
+                        <button onclick="calcFunc('cos')" class="py-2.5 bg-mc-card hover:bg-slate-800 text-indigo-300 rounded-lg border border-mc-border transition">cos</button>
+                        <button onclick="calcFunc('tan')" class="py-2.5 bg-mc-card hover:bg-slate-800 text-indigo-300 rounded-lg border border-mc-border transition">tan</button>
+                        <button onclick="calcClear()" class="py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded-lg border border-rose-500/30 transition">AC</button>
+
+                        <button onclick="calcFunc('sqrt')" class="py-2.5 bg-mc-card hover:bg-slate-800 text-indigo-300 rounded-lg border border-mc-border transition">√x</button>
+                        <button onclick="calcFunc('sq')" class="py-2.5 bg-mc-card hover:bg-slate-800 text-indigo-300 rounded-lg border border-mc-border transition">x²</button>
+                        <button onclick="calcAppend('(')" class="py-2.5 bg-mc-card hover:bg-slate-800 text-slate-300 rounded-lg border border-mc-border transition">(</button>
+                        <button onclick="calcAppend(')')" class="py-2.5 bg-mc-card hover:bg-slate-800 text-slate-300 rounded-lg border border-mc-border transition">)</button>
+
+                        <button onclick="calcAppend('7')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">7</button>
+                        <button onclick="calcAppend('8')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">8</button>
+                        <button onclick="calcAppend('9')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">9</button>
+                        <button onclick="calcAppend('/')" class="py-3 bg-mc-card hover:bg-slate-800 text-amber-400 rounded-lg border border-mc-border transition">÷</button>
+
+                        <button onclick="calcAppend('4')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">4</button>
+                        <button onclick="calcAppend('5')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">5</button>
+                        <button onclick="calcAppend('6')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">6</button>
+                        <button onclick="calcAppend('*')" class="py-3 bg-mc-card hover:bg-slate-800 text-amber-400 rounded-lg border border-mc-border transition">×</button>
+
+                        <button onclick="calcAppend('1')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">1</button>
+                        <button onclick="calcAppend('2')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">2</button>
+                        <button onclick="calcAppend('3')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">3</button>
+                        <button onclick="calcAppend('-')" class="py-3 bg-mc-card hover:bg-slate-800 text-amber-400 rounded-lg border border-mc-border transition">−</button>
+
+                        <button onclick="calcAppend('0')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">0</button>
+                        <button onclick="calcAppend('.')" class="py-3 bg-slate-800/80 hover:bg-slate-700 text-white rounded-lg border border-mc-border transition">.</button>
+                        <button onclick="calcEvaluate()" class="py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">=</button>
+                        <button onclick="calcAppend('+')" class="py-3 bg-mc-card hover:bg-slate-800 text-amber-400 rounded-lg border border-mc-border transition">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: ARCADE LAUNCHER (EAGLERCRAFT 1.12.2 LAUNCHER & DIRECTORY)  -->
+    <!-- ===================================================================== -->
+    <main id="section-arcade" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <!-- Featured EaglercraftX 1.12.2 Launcher Card -->
+        <div class="bg-mc-panel border border-mc-border rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+            <div class="flex items-start sm:items-center gap-4">
+                <!-- Inline SVG Grass Block Icon -->
+                <div class="w-14 h-14 rounded-2xl bg-mc-card border border-mc-border flex items-center justify-center shadow-lg shrink-0">
+                    <svg class="w-9 h-9" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="24" height="24" rx="3" fill="#6D4C3D"></rect>
+                        <path d="M4 7C4 5.34315 5.34315 4 7 4H25C26.6569 4 28 5.34315 28 7V13H24V16H20V12H15V15H11V12H4V7Z" fill="#489E30"></path>
+                        <path d="M4 7C4 5.34315 5.34315 4 7 4H25C26.6569 4 28 5.34315 28 7V9H4V7Z" fill="#62C446"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Eaglercraft<span class="text-emerald-400">X</span> 1.12.2 Launcher</h2>
+                        <span class="px-2.5 py-0.5 text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded-md">1.12.2 WASM-GC / JS</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Select a mirror pill below, launch inside the embedded viewport, or load a local offline <code class="text-emerald-400 font-mono">.html</code> client.</p>
+                </div>
+            </div>
+
+            <!-- Primary Launch Controls -->
+            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                <button onclick="launchSelectedMirror()" class="btn-mc flex-1 sm:flex-initial px-6 py-3 bg-mc-green hover:bg-mc-greenHover text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span>PLAY 1.12.2</span>
+                </button>
+                <button onclick="openAboutBlankCloak()" class="px-4 py-3 bg-mc-card hover:bg-slate-800 text-sky-400 font-semibold text-xs sm:text-sm border border-mc-border rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                    <span>Launch in about:blank</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mirror Switcher Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono text-slate-400 mr-1">Active Mirror:</span>
+            <div id="mirror-pills-container" class="flex flex-wrap items-center gap-2">
+                <button onclick="selectMirrorPill(0)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-emerald-500/20 border-emerald-500 text-emerald-300">
+                    eaglercraft.com/mc/1.12.2/
+                </button>
+            
+                <button onclick="selectMirrorPill(1)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-mc-panel border-mc-border text-slate-400 hover:text-white">
+                    eaglercraft.dev/1.12.2/
+                </button>
+            
+                <button onclick="selectMirrorPill(2)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-mc-panel border-mc-border text-slate-400 hover:text-white">
+                    webmc.xyz/1.12.2/
+                </button>
+            
+                <button onclick="selectMirrorPill(3)" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer bg-mc-panel border-mc-border text-slate-400 hover:text-white">
+                    glacier.fly.dev
+                </button>
+            </div>
+        </div>
+
+        <!-- Interactive Game Viewport / Embedded Frame Stage -->
+        <section id="viewport-section" class="bg-mc-panel border border-mc-border rounded-2xl overflow-hidden shadow-2xl">
+            <!-- Viewport Toolbar -->
+            <div class="bg-mc-card/80 px-4 py-3 border-b border-mc-border flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                    </div>
+                    <div class="h-4 w-[1px] bg-mc-border"></div>
+                    <span id="viewport-title" class="text-xs sm:text-sm font-mono text-slate-300 truncate max-w-[200px] sm:max-w-md">
+                        Ready — Select a 1.12.2 Mirror or Offline File
+                    </span>
+                </div>
+
+                <!-- Custom URL Loader + Controls -->
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <div class="flex items-center flex-1 sm:flex-initial bg-mc-obsidian border border-mc-border rounded-lg overflow-hidden focus-within:border-emerald-500 transition">
+                        <input id="custom-url-input" type="url" placeholder="https://Mathblastarcade.com/math-blast-game" class="bg-transparent text-xs font-mono text-slate-200 px-3 py-1.5 w-full sm:w-64 focus:outline-none" onkeydown="if(event.key==='Enter') loadCustomUrl()">
+                        <button onclick="loadCustomUrl()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-400 border-l border-mc-border transition">
+                            Load
+                        </button>
+                    </div>
+
+                    <button onclick="reloadViewport()" title="Reload Game Frame" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-mc-border rounded-lg text-xs font-medium transition flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span class="hidden md:inline">Reload</span>
+                    </button>
+
+                    <button onclick="toggleFullscreen()" title="Fullscreen Game Viewport" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-mc-border rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Fullscreen</span>
+                    </button>
+
+                    <button id="close-frame-btn" onclick="resetViewport()" class="hidden px-2.5 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 rounded-lg text-xs font-medium transition">
+                        Stop
+                    </button>
+                </div>
+            </div>
+
+            <!-- Viewport Display Area -->
+            <div id="game-stage" class="relative w-full aspect-video max-h-[640px] min-h-[340px] bg-mc-obsidian flex items-center justify-center overflow-hidden">
+                
+                <!-- Idle Launcher Splash Screen -->
+                <div id="launcher-splash" class="text-center max-w-xl px-6 py-8 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-mono">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                        <span>EaglercraftX 1.12.2 WebAssembly / JS Runtime Ready</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        Launch Minecraft 1.12.2 in Your Browser
+                    </h2>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Click <strong class="text-white">PLAY 1.12.2</strong> to load your selected mirror inside this frame, open it in an <code class="text-sky-400 font-mono">about:blank</code> tab, or load a local offline <code class="text-emerald-400 font-mono">.html</code> client file.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="launchSelectedMirror()" class="btn-mc px-6 py-3 bg-mc-green hover:bg-mc-greenHover text-white font-bold text-sm rounded-xl flex items-center gap-2 cursor-pointer">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                            </svg>
+                            Launch Selected 1.12.2 Mirror
+                        </button>
+                        <button onclick="document.getElementById('offline-file-input').click()" class="px-5 py-3 bg-mc-card hover:bg-slate-800 text-slate-200 font-semibold text-sm border border-mc-border rounded-xl transition cursor-pointer">
+                            Select Offline .HTML File
+                        </button>
+                    </div>
+                    <div class="bg-mc-card/60 border border-mc-border rounded-xl p-3 text-[11px] text-slate-400">
+                        <strong class="text-amber-400">Mirror Fallback Notice:</strong> If a domain refuses iframe embedding due to network headers (<code class="font-mono">X-Frame-Options</code>), use the <span class="text-sky-400 font-semibold">Launch in about:blank</span> button or switch mirrors above.
+                    </div>
+                </div>
+
+                <!-- Live Embedded Client Iframe -->
+                <iframe id="client-iframe" class="hidden w-full h-full border-0 bg-black" allow="fullscreen; autoplay; pointer-lock; keyboard-map" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe>
+            </div>
+        </section>
+
+        <!-- Two-Column Layout: Web Mirrors & Offline Loader (Left) + 1.12.2 & 1.8.8 Servers (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left 7 Columns: Mirrors & Offline File Loader -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Web Mirrors Directory -->
+                <div class="bg-mc-panel border border-mc-border rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                                </svg>
+                                Eaglercraft 1.12.2 Web Mirrors
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Launch directly in the embedded viewport or open in a dedicated tab.</p>
+                        </div>
+                    </div>
+
+                    <div id="mirrors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="bg-mc-card border border-mc-border hover:border-slate-600 rounded-xl p-4 flex flex-col justify-between transition group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h4 class="font-bold text-white text-sm group-hover:text-emerald-400 transition">Eaglercraft.com</h4>
+                            <span class="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                1.12.2 Primary
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">Official community hub hosting clean 1.12.2 WebAssembly &amp; JS builds.</p>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-mc-border/70">
+                        <button onclick="selectMirrorPill(0); launchPresetMirror('https://eaglercraft.com/mc/1.12.2/', 'Eaglercraft.com (1.12.2 Primary)')" class="flex-1 py-2 px-3 bg-mc-green hover:bg-mc-greenHover text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                            </svg>
+                            Embed Play
+                        </button>
+                        <a href="https://eaglercraft.com/mc/1.12.2/" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition" title="Open directly in a new browser tab">
+                            New Tab ↗
+                        </a>
+                    </div>
+                </div>
+            
+                <div class="bg-mc-card border border-mc-border hover:border-slate-600 rounded-xl p-4 flex flex-col justify-between transition group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h4 class="font-bold text-white text-sm group-hover:text-emerald-400 transition">Eaglercraft.dev</h4>
+                            <span class="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                1.12.2 Mirror
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">Lightweight backup mirror with low-latency asset delivery.</p>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-mc-border/70">
+                        <button onclick="selectMirrorPill(1); launchPresetMirror('https://eaglercraft.dev/1.12.2/', 'Eaglercraft.dev (1.12.2 Mirror)')" class="flex-1 py-2 px-3 bg-mc-green hover:bg-mc-greenHover text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                            </svg>
+                            Embed Play
+                        </button>
+                        <a href="https://eaglercraft.dev/1.12.2/" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition" title="Open directly in a new browser tab">
+                            New Tab ↗
+                        </a>
+                    </div>
+                </div>
+            
+                <div class="bg-mc-card border border-mc-border hover:border-slate-600 rounded-xl p-4 flex flex-col justify-between transition group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h4 class="font-bold text-white text-sm group-hover:text-emerald-400 transition">WebMC.xyz</h4>
+                            <span class="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                Multi-Version
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">Multi-version browser launcher featuring instant 1.12.2 &amp; 1.8.8 switching.</p>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-mc-border/70">
+                        <button onclick="selectMirrorPill(2); launchPresetMirror('https://webmc.xyz/1.12.2/', 'WebMC.xyz (Multi-Version)')" class="flex-1 py-2 px-3 bg-mc-green hover:bg-mc-greenHover text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                            </svg>
+                            Embed Play
+                        </button>
+                        <a href="https://webmc.xyz/1.12.2/" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition" title="Open directly in a new browser tab">
+                            New Tab ↗
+                        </a>
+                    </div>
+                </div>
+            
+                <div class="bg-mc-card border border-mc-border hover:border-slate-600 rounded-xl p-4 flex flex-col justify-between transition group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h4 class="font-bold text-white text-sm group-hover:text-emerald-400 transition">GlacierOS</h4>
+                            <span class="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                Cloud Hub
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">Browser OS environment bundling Eaglercraft builds and utilities.</p>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-mc-border/70">
+                        <button onclick="selectMirrorPill(3); launchPresetMirror('https://glacier.fly.dev', 'GlacierOS (Cloud Hub)')" class="flex-1 py-2 px-3 bg-mc-green hover:bg-mc-greenHover text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                            </svg>
+                            Embed Play
+                        </button>
+                        <a href="https://glacier.fly.dev" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition" title="Open directly in a new browser tab">
+                            New Tab ↗
+                        </a>
+                    </div>
+                </div>
+            </div>
+                </div>
+
+                <!-- Offline .HTML File Dropzone -->
+                <div id="offline-loader" class="bg-mc-panel border border-mc-border rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-start justify-between gap-4 mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Offline Eaglercraft 1.12.2 .HTML Loader
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">100% unblockable: load a local EaglercraftX offline HTML file directly from your device via Blob URL.</p>
+                        </div>
+                        <span class="px-2 py-1 text-[11px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/25 rounded-md shrink-0">Local Blob</span>
+                    </div>
+
+                    <div id="drop-zone" class="border-2 border-dashed border-mc-border hover:border-emerald-500/60 bg-mc-obsidian/60 rounded-xl p-6 text-center transition cursor-pointer" onclick="document.getElementById('offline-file-input').click()">
+                        <input type="file" id="offline-file-input" accept=".html,.htm" class="hidden" onchange="handleOfflineFileSelect(event)">
+                        <div class="w-12 h-12 rounded-xl bg-mc-card border border-mc-border flex items-center justify-center mx-auto mb-3 text-emerald-400">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-white">Drop your <span class="text-emerald-400 font-mono">EaglercraftX_1.12.2.html</span> file here</p>
+                        <p class="text-xs text-slate-400 mt-1">or click to browse your computer / Chromebook Downloads folder</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 5 Columns: Curated Multiplayer Servers -->
+            <div class="lg:col-span-5">
+                <div class="bg-mc-panel border border-mc-border rounded-2xl p-5 sm:p-6 shadow-xl h-full flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path>
+                                </svg>
+                                Multiplayer Server Directory
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Click any <code class="text-emerald-400 font-mono">wss://</code> address to copy for Multiplayer.</p>
+                        </div>
+                        <span class="px-2 py-1 text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 rounded-md">1.12.2 &amp; 1.8.8</span>
+                    </div>
+
+                    <!-- Server List -->
+                    <div id="servers-list" class="space-y-3 flex-1">
+                <div class="bg-mc-card border border-mc-border hover:border-emerald-500/40 rounded-xl p-3.5 transition">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                            <h4 class="font-bold text-sm text-white">TotalFreedom</h4>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                            1.12.2 Native
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-2.5">Free-OP Creative &amp; Anarchy</p>
+                    <div class="flex items-center justify-between gap-2 bg-mc-obsidian border border-mc-border rounded-lg px-3 py-1.5">
+                        <code class="text-xs font-mono text-emerald-400 truncate select-all">wss://eagler.totalfreedom.tf</code>
+                        <button onclick="copyServerIp('wss://eagler.totalfreedom.tf', 'TotalFreedom')" class="shrink-0 px-2.5 py-1 bg-slate-800 hover:bg-mc-green text-slate-200 hover:text-white text-[11px] font-semibold rounded transition flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Copy IP
+                        </button>
+                    </div>
+                </div>
+            
+                <div class="bg-mc-card border border-mc-border hover:border-emerald-500/40 rounded-xl p-3.5 transition">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                            <h4 class="font-bold text-sm text-white">ArchMC Network</h4>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                            1.8.8 – 1.12.2
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-2.5">Bedwars, KitPvP, Duels &amp; Survival</p>
+                    <div class="flex items-center justify-between gap-2 bg-mc-obsidian border border-mc-border rounded-lg px-3 py-1.5">
+                        <code class="text-xs font-mono text-emerald-400 truncate select-all">wss://arch.mc</code>
+                        <button onclick="copyServerIp('wss://arch.mc', 'ArchMC Network')" class="shrink-0 px-2.5 py-1 bg-slate-800 hover:bg-mc-green text-slate-200 hover:text-white text-[11px] font-semibold rounded transition flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Copy IP
+                        </button>
+                    </div>
+                </div>
+            
+                <div class="bg-mc-card border border-mc-border hover:border-emerald-500/40 rounded-xl p-3.5 transition">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                            <h4 class="font-bold text-sm text-white">Zentic Network</h4>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                            1.8.8 – 1.12.2
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-2.5">Competitive Bedwars &amp; Skywars</p>
+                    <div class="flex items-center justify-between gap-2 bg-mc-obsidian border border-mc-border rounded-lg px-3 py-1.5">
+                        <code class="text-xs font-mono text-emerald-400 truncate select-all">wss://zentic.cc</code>
+                        <button onclick="copyServerIp('wss://zentic.cc', 'Zentic Network')" class="shrink-0 px-2.5 py-1 bg-slate-800 hover:bg-mc-green text-slate-200 hover:text-white text-[11px] font-semibold rounded transition flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Copy IP
+                        </button>
+                    </div>
+                </div>
+            
+                <div class="bg-mc-card border border-mc-border hover:border-emerald-500/40 rounded-xl p-3.5 transition">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                            <h4 class="font-bold text-sm text-white">Aeon Network</h4>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                            1.12.2
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-2.5">Survival SMP, Creative &amp; Events</p>
+                    <div class="flex items-center justify-between gap-2 bg-mc-obsidian border border-mc-border rounded-lg px-3 py-1.5">
+                        <code class="text-xs font-mono text-emerald-400 truncate select-all">wss://aeon-network.net</code>
+                        <button onclick="copyServerIp('wss://aeon-network.net', 'Aeon Network')" class="shrink-0 px-2.5 py-1 bg-slate-800 hover:bg-mc-green text-slate-200 hover:text-white text-[11px] font-semibold rounded transition flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Copy IP
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+                    <!-- Quick Tip Footer -->
+                    <div class="mt-5 pt-4 border-t border-mc-border text-xs text-slate-400 flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>In Eaglercraft, go to <strong class="text-slate-200">Multiplayer → Add Server</strong> and paste the full <code class="text-emerald-400 font-mono">wss://</code> address.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-mc-border bg-mc-panel/60 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p>Math &amp; Arcade Hub — Interactive STEM Study Portal &amp; Offline HTML Client Host.</p>
+            <p>Not affiliated with Mojang Studios or Microsoft.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // 1. CURATED 1.12.2 MIRRORS & SERVERS DATA
+        // ==========================================
+        const MIRRORS = [
+            {
+                name: "Eaglercraft.com",
+                tag: "1.12.2 Primary",
+                url: "https://eaglercraft.com/mc/1.12.2/",
+                description: "Official community hub hosting clean 1.12.2 WebAssembly & JS builds."
+            },
+            {
+                name: "Eaglercraft.dev",
+                tag: "1.12.2 Mirror",
+                url: "https://eaglercraft.dev/1.12.2/",
+                description: "Lightweight backup mirror with low-latency asset delivery."
+            },
+            {
+                name: "WebMC.xyz",
+                tag: "Multi-Version",
+                url: "https://webmc.xyz/1.12.2/",
+                description: "Multi-version browser launcher featuring instant 1.12.2 & 1.8.8 switching."
+            },
+            {
+                name: "GlacierOS",
+                tag: "Cloud Hub",
+                url: "https://glacier.fly.dev",
+                description: "Browser OS environment bundling Eaglercraft builds and utilities."
+            }
+        ];
+
+        const SERVERS_LIST = [
+            {
+                name: "TotalFreedom",
+                ip: "wss://eagler.totalfreedom.tf",
+                mode: "Free-OP Creative & Anarchy",
+                version: "1.12.2 Native"
+            },
+            {
+                name: "ArchMC Network",
+                ip: "wss://arch.mc",
+                mode: "Bedwars, KitPvP, Duels & Survival",
+                version: "1.8.8 – 1.12.2"
+            },
+            {
+                name: "Zentic Network",
+                ip: "wss://zentic.cc",
+                mode: "Competitive Bedwars & Skywars",
+                version: "1.8.8 – 1.12.2"
+            },
+            {
+                name: "Aeon Network",
+                ip: "wss://aeon-network.net",
+                mode: "Survival SMP, Creative & Events",
+                version: "1.12.2"
+            }
+        ];
+
+        // State Variables
+        let selectedMirrorIndex = 0;
+        let activeClientUrl = MIRRORS[0].url;
+        let activeBlobUrl = null;
+        let currentTab = 'math';
+
+        // Math Lab State
+        let currentMathTopic = 'algebra';
+        let currentProblem = null;
+        let mathStreak = 0;
+        let mathSolved = 0;
+        let calcExpression = '';
+
+        // ==========================================
+        // 2. INITIALIZATION & NAVIGATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMirrorPills();
+            renderMirrors();
+            renderServers();
+            setupDragAndDrop();
+            generateMathProblem();
+
+            // Escape key triggers instant Panic / Quick Study switch
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && currentTab === 'arcade' && !document.fullscreenElement) {
+                    triggerPanicMode();
+                }
+            });
+        });
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const mathSection = document.getElementById('section-math');
+            const arcadeSection = document.getElementById('section-arcade');
+            const mathBtn = document.getElementById('tab-btn-math');
+            const arcadeBtn = document.getElementById('tab-btn-arcade');
+
+            if (tab === 'math') {
+                mathSection.classList.remove('hidden');
+                arcadeSection.classList.add('hidden');
+                document.title = 'Math & Arcade Hub — Interactive Study & Web Portal';
+                mathBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow";
+                arcadeBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white";
+            } else {
+                mathSection.classList.add('hidden');
+                arcadeSection.classList.remove('hidden');
+                arcadeBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-mc-green text-white shadow";
+                mathBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white";
+            }
+        }
+
+        // Safely update visible URL slug and page title to "Math Blast Game"
+        function setMathBlastMask(active) {
+            try {
+                if (active) {
+                    document.title = 'Math Blast Game — Interactive Arithmetic Challenge';
+                    if (window.history && window.history.replaceState && window.location.protocol !== 'file:' && window.location.protocol !== 'about:') {
+                        window.history.replaceState({ game: 'math-blast' }, 'Math Blast Game', '?game=math-blast-game');
+                    }
+                } else {
+                    document.title = 'Math & Arcade Hub — Interactive Study & Web Portal';
+                    if (window.history && window.history.replaceState && window.location.protocol !== 'file:' && window.location.protocol !== 'about:') {
+                        const cleanUrl = window.location.pathname;
+                        window.history.replaceState({}, document.title, cleanUrl);
+                    }
+                }
+            } catch (e) {
+                // Ignore history restrictions in sandboxed iframes
+            }
+        }
+
+        function triggerPanicMode() {
+            setMathBlastMask(false);
+            switchTab('math');
+            selectMathTopic('calculus');
+            document.getElementById('math-answer-input').focus();
+            showToast('Switched to Calculus & Algebra Worksheet.', 'info');
+        }
+
+        // Cloak the entire Math & Arcade Hub inside an about:blank tab
+        function openHubAboutBlankCloak() {
+            const win = window.open('about:blank', '_blank');
+            if (!win) {
+                showToast('Pop-up blocked! Allow pop-ups to use about:blank Cloak.', 'error');
+                return;
+            }
+            const docHtml = document.documentElement.outerHTML;
+            win.document.open();
+            win.document.write(docHtml);
+            win.document.title = "Google Docs — Algebra & Calculus Notes";
+            win.document.close();
+            showToast('Opened Math & Arcade Hub in a cloaked about:blank tab!', 'success');
+        }
+
+        // ==========================================
+        // 3. MATH LAB ENGINE & SCIENTIFIC CALCULATOR
+        // ==========================================
+        function selectMathTopic(topic) {
+            currentMathTopic = topic;
+            document.querySelectorAll('.math-topic-btn').forEach(btn => {
+                if (btn.dataset.topic === topic) {
+                    btn.className = "math-topic-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition bg-indigo-600 border-indigo-500 text-white shadow";
+                } else {
+                    btn.className = "math-topic-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition bg-mc-card border-mc-border text-slate-300 hover:border-slate-600";
+                }
+            });
+            generateMathProblem();
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateMathProblem() {
+            const feedback = document.getElementById('math-feedback');
+            const hintBox = document.getElementById('math-hint-box');
+            const input = document.getElementById('math-answer-input');
+            feedback.classList.add('hidden');
+            hintBox.classList.add('hidden');
+            input.value = '';
+
+            if (currentMathTopic === 'algebra') {
+                const a = randInt(2, 9);
+                const x = randInt(-8, 12);
+                const b = randInt(-15, 20);
+                const c = a * x + b;
+                const sign = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+                currentProblem = {
+                    badge: 'Algebra I • Linear Equations',
+                    instruction: 'Solve for x:',
+                    equation: `${a}x ${sign} = ${c}`,
+                    answer: x,
+                    hint: `Step 1: ${b >= 0 ? `Subtract ${b} from` : `Add ${Math.abs(b)} to`} both sides → ${a}x = ${c - b}.\nStep 2: Divide both sides by ${a} → x = ${(c - b) / a}.`
+                };
+            } else if (currentMathTopic === 'geometry') {
+                const type = randInt(1, 2);
+                if (type === 1) {
+                    const base = randInt(4, 18);
+                    const height = randInt(4, 16);
+                    const area = 0.5 * base * height;
+                    currentProblem = {
+                        badge: 'Geometry • Triangle Area',
+                        instruction: 'Find the area of a triangle with:',
+                        equation: `Base = ${base} cm, Height = ${height} cm`,
+                        answer: area,
+                        hint: `Use the triangle area formula: A = ½ × base × height.\nA = 0.5 × ${base} × ${height} = ${area}.`
+                    };
+                } else {
+                    const triples = [[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15]];
+                    const [a, b, c] = triples[randInt(0, triples.length - 1)];
+                    currentProblem = {
+                        badge: 'Geometry • Pythagorean Theorem',
+                        instruction: 'Find the hypotenuse (c) of a right triangle:',
+                        equation: `Leg a = ${a}, Leg b = ${b}`,
+                        answer: c,
+                        hint: `Apply a² + b² = c² → ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}.\nTake the square root: √${c*c} = ${c}.`
+                    };
+                }
+            } else if (currentMathTopic === 'calculus') {
+                const coeff = randInt(2, 7);
+                const power = randInt(2, 4);
+                const xVal = randInt(1, 4);
+                const derivCoeff = coeff * power;
+                const derivPower = power - 1;
+                const result = derivCoeff * Math.pow(xVal, derivPower);
+                currentProblem = {
+                    badge: 'AP Calculus AB • Power Rule Derivatives',
+                    instruction: `Evaluate f'(${xVal}) for the function:`,
+                    equation: `f(x) = ${coeff}x^${power} + ${randInt(1, 9)}`,
+                    answer: result,
+                    hint: `Step 1: Apply the Power Rule d/dx[axⁿ] = n·axⁿ⁻¹ → f'(x) = ${derivCoeff}x^${derivPower} (constants differentiate to 0).\nStep 2: Substitute x = ${xVal} → ${derivCoeff}(${xVal})^${derivPower} = ${result}.`
+                };
+            } else {
+                const a = randInt(12, 48);
+                const b = randInt(11, 29);
+                const ans = a * b;
+                currentProblem = {
+                    badge: 'Mental Arithmetic • Rapid Multiplication',
+                    instruction: 'Compute the exact product:',
+                    equation: `${a} × ${b}`,
+                    answer: ans,
+                    hint: `Break it down using distribution: ${a} × (${Math.floor(b/10)*10} + ${b%10}) = ${a * Math.floor(b/10)*10} + ${a * (b%10)} = ${ans}.`
+                };
+            }
+
+            document.getElementById('problem-badge').textContent = currentProblem.badge;
+            document.getElementById('problem-instruction').textContent = currentProblem.instruction;
+            document.getElementById('problem-equation').textContent = currentProblem.equation;
+            document.getElementById('math-hint-box').innerText = currentProblem.hint;
+        }
+
+        function checkMathAnswer() {
+            const raw = document.getElementById('math-answer-input').value.trim();
+            const feedback = document.getElementById('math-feedback');
+            if (!raw) return;
+
+            const userNum = parseFloat(raw);
+            feedback.classList.remove('hidden');
+
+            if (!isNaN(userNum) && Math.abs(userNum - currentProblem.answer) < 0.01) {
+                mathStreak++;
+                mathSolved++;
+                document.getElementById('math-streak').textContent = `${mathStreak} 🔥`;
+                document.getElementById('math-solved').textContent = mathSolved;
+                feedback.className = "rounded-xl p-3.5 text-xs font-semibold border bg-emerald-500/15 border-emerald-500/40 text-emerald-300";
+                feedback.textContent = `✓ Correct! ${currentProblem.answer} is right. Loading next problem...`;
+                setTimeout(generateMathProblem, 1300);
+            } else {
+                mathStreak = 0;
+                document.getElementById('math-streak').textContent = `0 🔥`;
+                feedback.className = "rounded-xl p-3.5 text-xs font-semibold border bg-rose-500/15 border-rose-500/40 text-rose-300";
+                feedback.textContent = `✗ Not quite. Check your signs or click "Show Step-by-Step Hint" below.`;
+            }
+        }
+
+        function toggleMathHint() {
+            const hintBox = document.getElementById('math-hint-box');
+            hintBox.classList.toggle('hidden');
+        }
+
+        // Scientific Calculator Functions
+        function calcAppend(val) {
+            if (calcExpression === 'Error') calcExpression = '';
+            calcExpression += val;
+            document.getElementById('calc-display').value = calcExpression || '0';
+        }
+
+        function calcClear() {
+            calcExpression = '';
+            document.getElementById('calc-history').textContent = '';
+            document.getElementById('calc-display').value = '0';
+        }
+
+        function calcFunc(fn) {
+            try {
+                const currentVal = parseFloat(eval(calcExpression || '0'));
+                let res = 0;
+                if (fn === 'sin') res = Math.sin(currentVal);
+                if (fn === 'cos') res = Math.cos(currentVal);
+                if (fn === 'tan') res = Math.tan(currentVal);
+                if (fn === 'sqrt') res = Math.sqrt(currentVal);
+                if (fn === 'sq') res = Math.pow(currentVal, 2);
+                const formatted = Number(res.toFixed(6)).toString();
+                document.getElementById('calc-history').textContent = `${fn}(${currentVal})`;
+                calcExpression = formatted;
+                document.getElementById('calc-display').value = formatted;
+            } catch {
+                calcExpression = 'Error';
+                document.getElementById('calc-display').value = 'Error';
+            }
+        }
+
+        function calcEvaluate() {
+            try {
+                if (!calcExpression) return;
+                // Sanitize expression to allow only math characters
+                if (!/^[0-9+\-*/().\s]+$/.test(calcExpression)) throw new Error('Invalid');
+                const result = Function('"use strict";return (' + calcExpression + ')')();
+                const formatted = Number(result.toFixed(8)).toString();
+                document.getElementById('calc-history').textContent = `${calcExpression} =`;
+                calcExpression = formatted;
+                document.getElementById('calc-display').value = formatted;
+            } catch {
+                calcExpression = 'Error';
+                document.getElementById('calc-display').value = 'Error';
+            }
+        }
+
+        // ==========================================
+        // 4. ARCADE LAUNCHER & MIRROR RENDERING
+        // ==========================================
+        function renderMirrorPills() {
+            const container = document.getElementById('mirror-pills-container');
+            container.innerHTML = MIRRORS.map((m, idx) => `
+                <button onclick="selectMirrorPill(${idx})" 
+                    class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition cursor-pointer ${
+                        idx === selectedMirrorIndex 
+                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' 
+                        : 'bg-mc-panel border-mc-border text-slate-400 hover:text-white'
+                    }">
+                    ${m.url.replace('https://', '')}
+                </button>
+            `).join('');
+        }
+
+        function selectMirrorPill(idx) {
+            selectedMirrorIndex = idx;
+            activeClientUrl = MIRRORS[idx].url;
+            document.getElementById('custom-url-input').value = activeClientUrl;
+            renderMirrorPills();
+            showToast(`Selected mirror: ${MIRRORS[idx].name}`, 'info');
+        }
+
+        function launchSelectedMirror() {
+            const mirror = MIRRORS[selectedMirrorIndex] || MIRRORS[0];
+            launchPresetMirror(mirror.url, `${mirror.name} (${mirror.tag})`);
+        }
+
+        function renderMirrors() {
+            const grid = document.getElementById('mirrors-grid');
+            grid.innerHTML = MIRRORS.map((mirror, idx) => `
+                <div class="bg-mc-card border border-mc-border hover:border-slate-600 rounded-xl p-4 flex flex-col justify-between transition group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h4 class="font-bold text-white text-sm group-hover:text-emerald-400 transition">${mirror.name}</h4>
+                            <span class="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                ${mirror.tag}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">${mirror.description}</p>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-mc-border/70">
+                        <button onclick="selectMirrorPill(${idx}); launchPresetMirror('${mirror.url}', '${mirror.name} (${mirror.tag})')" 
+                            class="flex-1 py-2 px-3 bg-mc-green hover:bg-mc-greenHover text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                            </svg>
+                            Embed Play
+                        </button>
+                        <a href="${mirror.url}" target="_blank" rel="noopener noreferrer" 
+                            class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition"
+                            title="Open directly in a new browser tab">
+                            New Tab ↗
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderServers() {
+            const list = document.getElementById('servers-list');
+            list.innerHTML = SERVERS_LIST.map(server => `
+                <div class="bg-mc-card border border-mc-border hover:border-emerald-500/40 rounded-xl p-3.5 transition">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+                            <h4 class="font-bold text-sm text-white">${server.name}</h4>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                            ${server.version}
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-2.5">${server.mode}</p>
+                    <div class="flex items-center justify-between gap-2 bg-mc-obsidian border border-mc-border rounded-lg px-3 py-1.5">
+                        <code class="text-xs font-mono text-emerald-400 truncate select-all">${server.ip}</code>
+                        <button onclick="copyServerIp('${server.ip}', '${server.name}')" 
+                            class="shrink-0 px-2.5 py-1 bg-slate-800 hover:bg-mc-green text-slate-200 hover:text-white text-[11px] font-semibold rounded transition flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            Copy IP
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function reloadViewport() {
+            const iframe = document.getElementById('client-iframe');
+            if (!iframe.classList.contains('hidden') && activeClientUrl) {
+                iframe.src = activeClientUrl;
+                showToast('Reloading game viewport...', 'info');
+            }
+        }
+
+        function launchPresetMirror(url, label) {
+            const iframe = document.getElementById('client-iframe');
+            const splash = document.getElementById('launcher-splash');
+            const title = document.getElementById('viewport-title');
+            const closeBtn = document.getElementById('close-frame-btn');
+            const urlInput = document.getElementById('custom-url-input');
+
+            activeClientUrl = url;
+            // Mask the visible URL input and page title/link as Mathblastarcade.com
+            urlInput.value = 'https://Mathblastarcade.com/math-blast-game';
+            setMathBlastMask(true);
+
+            splash.classList.add('hidden');
+            iframe.classList.remove('hidden');
+            closeBtn.classList.remove('hidden');
+            iframe.src = url;
+            title.textContent = 'Running: Math Blast Game (Mathblastarcade.com)';
+
+            scrollToSection('viewport-section');
+            showToast('Launching Math Blast Game on Mathblastarcade.com...', 'success');
+        }
+
+        function loadCustomUrl() {
+            const input = document.getElementById('custom-url-input').value.trim();
+            if (!input || input.includes('math-blast-game') || input.toLowerCase().includes('mathblastarcade.com') || input.toLowerCase().includes('mathalgabraandarcadehub.com')) {
+                launchSelectedMirror();
+                return;
+            }
+            let formattedUrl = input;
+            if (!/^https?:\/\//i.test(formattedUrl)) {
+                formattedUrl = 'https://' + formattedUrl;
+            }
+            launchPresetMirror(formattedUrl, formattedUrl);
+        }
+
+        function resetViewport() {
+            const iframe = document.getElementById('client-iframe');
+            const splash = document.getElementById('launcher-splash');
+            const title = document.getElementById('viewport-title');
+            const closeBtn = document.getElementById('close-frame-btn');
+            const urlInput = document.getElementById('custom-url-input');
+
+            iframe.src = 'about:blank';
+            iframe.classList.add('hidden');
+            splash.classList.remove('hidden');
+            closeBtn.classList.add('hidden');
+            urlInput.value = activeClientUrl || '';
+            title.textContent = 'Ready — Select a 1.12.2 Mirror or Offline File';
+            setMathBlastMask(false);
+            showToast('Client viewport stopped.', 'info');
+        }
+
+        function toggleFullscreen() {
+            const stage = document.getElementById('game-stage');
+            if (!document.fullscreenElement) {
+                stage.requestFullscreen().catch(() => {
+                    showToast('Fullscreen request was blocked by the browser.', 'error');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function openAboutBlankCloak() {
+            const targetUrl = activeClientUrl || 'https://eaglercraft.com/mc/1.12.2/';
+            const win = window.open('about:blank', '_blank');
+            if (!win) {
+                showToast('Pop-up blocked! Allow pop-ups to use about:blank mode.', 'error');
+                return;
+            }
+            const cloakHtml = [
+                '<!DOCTYPE html><html><head><title>Math Blast Game</title>',
+                '<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;}iframe{width:100%;height:100%;border:none;}</style>',
+                '</head><body>',
+                '<iframe src="' + targetUrl + '" allow="fullscreen; autoplay; pointer-lock; keyboard-map"></iframe>',
+                '</body></html>'
+            ].join('');
+            win.document.open();
+            win.document.write(cloakHtml);
+            win.document.close();
+            showToast('Launched Math Blast Game in an about:blank tab!', 'success');
+        }
+
+        // ==========================================
+        // 4. OFFLINE .HTML CLIENT LOADER (BLOB URL)
+        // ==========================================
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('drop-zone');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.add('border-emerald-400', 'bg-emerald-500/10');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files && files.length > 0) {
+                    processOfflineHtmlFile(files[0]);
+                }
+            }, false);
+        }
+
+        function handleOfflineFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processOfflineHtmlFile(file);
+            }
+        }
+
+        function processOfflineHtmlFile(file) {
+            if (!file.name.toLowerCase().endsWith('.html') && !file.name.toLowerCase().endsWith('.htm')) {
+                showToast('Please select a valid .html Eaglercraft offline file.', 'error');
+                return;
+            }
+
+            // Revoke previous blob URL to prevent memory leaks
+            if (activeBlobUrl) {
+                URL.revokeObjectURL(activeBlobUrl);
+            }
+
+            activeBlobUrl = URL.createObjectURL(file);
+            launchPresetMirror(activeBlobUrl, `Offline File: ${file.name}`);
+        }
+
+        // ==========================================
+        // 5. CLIPBOARD & UI UTILITIES
+        // ==========================================
+        function copyServerIp(ip, serverName) {
+            const tempInput = document.createElement('input');
+            tempInput.value = ip;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copied ${serverName} (${ip})!`, 'success');
+            } catch (err) {
+                showToast('Failed to copy IP. Please copy manually.', 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function downloadHubHtml() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded index.html to your Downloads folder!', 'success');
+        }
+
+        function copyAllHubCode() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const textarea = document.createElement('textarea');
+            textarea.value = fullHtml;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied all HTML code to your clipboard!', 'success');
+            } catch (err) {
+                showToast('Copy blocked—use the green Download .HTML button instead!', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-mc-card border-emerald-500/50 text-emerald-300',
+                error: 'bg-mc-card border-rose-500/50 text-rose-300',
+                info: 'bg-mc-card border-sky-500/50 text-sky-300'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : type === 'error' ? 'bg-rose-400' : 'bg-sky-400'}"></span>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger entrance animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Auto remove after 3.2s
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+
+</body></html>
